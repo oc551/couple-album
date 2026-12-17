@@ -1,0 +1,65 @@
+<view wx:if="{{open}}" class="us-mask" bindtap="close"></view>
+<view wx:if="{{open}}" class="us-sheet">
+  <view class="us-head">
+    <text class="us-title">上传照片 · 已选 {{items.length}} / 9</text>
+    <view class="us-close k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="close" aria-role="button" aria-label="关闭上传">
+      <image class="us-close-icon" src="{{closeIcon}}" mode="aspectFit"></image>
+    </view>
+  </view>
+  <text class="us-hint">先在本机压缩处理，保存到本机后进入上传队列，切页也能看到进度</text>
+
+  <scroll-view class="us-gridwrap" scroll-y type="list">
+    <view class="us-grid">
+      <view wx:for="{{items}}" wx:key="key" class="us-cell">
+        <image class="us-thumb" src="{{item.thumb}}" mode="aspectFill"></image>
+        <view wx:if="{{item.status !== 'ready'}}" class="us-overlay">
+          <image class="us-ring" src="{{item.ring}}" mode="aspectFit"></image>
+          <text class="us-pct">{{item.failed ? '处理失败' : item.percent + '%'}}</text>
+          <text wx:if="{{item.failed}}" class="us-err">{{item.error}}</text>
+        </view>
+        <view wx:if="{{item.failed}}" class="us-retry k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" hover-stop-propagation data-key="{{item.key}}" bindtap="retry" aria-role="button" aria-label="重试这一张">
+          <text class="us-retry-text">重试</text>
+        </view>
+        <view class="us-remove k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" hover-stop-propagation data-key="{{item.key}}" bindtap="remove" aria-role="button" aria-label="移除这一张">
+          <text class="us-remove-text">×</text>
+        </view>
+        <view wx:if="{{item.item.media === 'video'}}" class="us-badge">
+          <text class="us-badge-text">视频</text>
+        </view>
+      </view>
+      <view wx:if="{{items.length < 9}}" class="us-cell us-add k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="choose" aria-role="button" aria-label="选择照片或视频">
+        <text class="us-add-text">+ 选图</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view class="us-fields">
+    <input class="us-input" value="{{caption}}" bindinput="onCaption" placeholder="这批照片的故事（可选）" maxlength="200" />
+    <view class="us-row">
+      <text class="us-label">日期</text>
+      <picker mode="date" value="{{takenAt}}" bindchange="onDate">
+        <view class="us-pick k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" aria-role="button" aria-label="选择拍摄日期">{{takenAt || '跟随照片 EXIF'}}</view>
+      </picker>
+      <view wx:if="{{takenAt}}" class="us-clear k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="clearDate" aria-role="button" aria-label="清除拍摄日期">
+        <text class="us-clear-text">清除</text>
+      </view>
+    </view>
+    <view class="us-row k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleLocation" aria-role="switch" aria-checked="{{useLocation}}">
+      <text class="us-label">带上位置</text>
+      <text class="us-switch {{useLocation ? 'us-switch-on' : ''}}">{{useLocation ? '开' : '关'}}</text>
+    </view>
+    <view class="us-row k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleWifi" aria-role="switch" aria-checked="{{wifiOrig}}">
+      <text class="us-label">Wi-Fi 补传原图</text>
+      <text class="us-switch {{wifiOrig ? 'us-switch-on' : ''}}">{{wifiOrig ? '开' : '关'}}</text>
+    </view>
+  </view>
+
+  <view class="us-footer">
+    <view class="us-btn us-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="choose" aria-role="button" aria-label="继续添加照片">
+      <text class="us-btn-ghost-text">继续添加</text>
+    </view>
+    <view class="us-btn k-tap {{busy ? 'us-btn-off' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="submit" aria-role="button" aria-label="保存到本机并加入上传队列">
+      <text class="us-btn-text">{{busy ? '本机处理中…' : '保存到本机 ' + items.length + ' 张'}}</text>
+    </view>
+  </view>
+</view>

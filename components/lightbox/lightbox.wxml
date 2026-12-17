@@ -1,0 +1,137 @@
+<view class="lb {{pad ? 'tablet' : ''}}" style="--hdr:{{headerTop}}px;--sab:{{safeBottom}}px;" catchtouchmove="noop">
+  <view class="lb-veil" style="opacity:{{veilOpacity}};"></view>
+  <view class="lb-flip" style="{{entryStyle}}">
+    <swiper class="lb-swiper" current="{{swiperCurrent}}" bindchange="onSwiper" circular="{{swiperCircular}}">
+      <swiper-item wx:for="{{slots}}" wx:key="id">
+        <video wx:if="{{item.media === 'video' && item.slot === 0 && item.path}}" id="lbVideo" class="lb-video" src="{{item.path}}" poster="{{item.thumb}}" controls="{{true}}" object-fit="contain" show-fullscreen-btn="{{true}}" bindplay="onVideoPlay" bindpause="onVideoPause" bindended="onVideoPause"></video>
+        <image wx:elif="{{item.media === 'video'}}" class="lb-image" src="{{item.thumb}}" mode="aspectFit" data-id="{{item.photoId}}" binderror="onImgError"></image>
+        <movable-area wx:else class="lb-zoom-area">
+          <movable-view class="lb-zoom-view" direction="{{item.slot === 0 && zoom > 1 ? 'all' : 'none'}}" scale="{{item.slot === 0}}" scale-value="{{item.slot === 0 ? zoom : 1}}" scale-min="1" scale-max="4" data-slot="{{item.slot}}" bindscale="onZoom" bindscaleend="onZoomEnd">
+            <image class="lb-image" src="{{item.displayPath || item.path}}" mode="aspectFit" show-menu-by-longpress="{{true}}" data-id="{{item.photoId}}" binderror="onImgError" bindtap="onMediaTap"></image>
+          </movable-view>
+        </movable-area>
+      </swiper-item>
+    </swiper>
+  </view>
+
+  <view wx:if="{{pad}}" class="lb-vignette"></view>
+
+  <view class="lb-top" style="opacity:{{chromeOpacity}};">
+    <view class="lb-topbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="close" aria-role="button" aria-label="关闭照片">
+      <image class="lb-topicon" src="{{icons.close}}" mode="aspectFit"></image>
+    </view>
+    <text class="lb-counter" aria-label="第{{index + 1}}张，共{{total}}张">{{index + 1}} / {{total}}</text>
+    <view class="lb-topbtn lb-topbtn-fav k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="favorite" aria-role="button" aria-label="{{current.favorite ? '取消收藏' : '收藏照片'}}">
+      <image class="lb-topicon" src="{{current.favorite ? icons.heartOn : icons.heart}}" mode="aspectFit"></image>
+      <text class="lb-topbtn-text">{{current.favorite ? '已收藏' : '收藏'}}</text>
+    </view>
+  </view>
+
+  <view class="lb-caption" wx:if="{{current.caption}}" style="opacity:{{chromeOpacity}};">
+    <text class="lb-caption-text">{{current.caption}}</text>
+    <text class="lb-caption-meta">{{current.dateText}} {{current.timeText}}{{current.place ? ' · ' + current.place : ''}}</text>
+  </view>
+
+  <view class="lb-bar" style="opacity:{{chromeOpacity}};">
+    <view class="lb-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="like" aria-role="button" aria-label="{{liked ? '取消喜欢' : '喜欢照片'}}">
+      <image class="lb-icon" src="{{liked ? icons.skullOn : icons.skull}}" mode="aspectFit"></image>
+      <view class="lb-action-copy">
+        <text class="lb-num">{{likeCount}}</text>
+        <text class="lb-action-label">{{liked ? '已喜欢' : '喜欢'}}</text>
+      </view>
+    </view>
+    <view class="lb-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="toggleComments" aria-role="button" aria-label="查看评论" aria-expanded="{{showComments}}">
+      <image class="lb-icon" src="{{icons.comment}}" mode="aspectFit"></image>
+      <text class="lb-num">{{commentCount}}</text>
+    </view>
+    <view class="lb-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="toggleMeta" aria-role="button" aria-label="编辑照片标注" aria-expanded="{{showMeta}}">
+      <image class="lb-icon" src="{{icons.info}}" mode="aspectFit"></image>
+    </view>
+    <view class="lb-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="save" aria-role="button" aria-label="保存照片到相册">
+      <image class="lb-icon" src="{{icons.save}}" mode="aspectFit"></image>
+    </view>
+    <view class="lb-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="remove" aria-role="button" aria-label="删除照片">
+      <image class="lb-icon" src="{{icons.trash}}" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <view wx:if="{{showComments || showMeta}}" class="lb-mask" bindtap="closeDrawer" aria-role="button" aria-label="关闭抽屉"></view>
+
+  <view wx:if="{{showComments}}" class="lb-drawer">
+    <view class="lb-drawer-head">
+      <text class="lb-drawer-title">评论 · {{commentCount}}</text>
+      <view class="lb-drawer-close k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="toggleComments" aria-role="button" aria-label="关闭评论">
+        <image class="lb-topicon lb-dark" src="{{icons.close}}" mode="aspectFit"></image>
+      </view>
+    </view>
+    <scroll-view class="lb-comments" scroll-y type="list">
+      <view wx:if="{{!comments.length}}" class="lb-empty">
+        <text class="lb-empty-text">还没有评论，说点什么吧</text>
+      </view>
+      <view wx:for="{{comments}}" wx:key="id" class="lb-comment">
+        <text class="lb-comment-author">{{item.authorName}}</text>
+        <text class="lb-comment-body">{{item.body}}</text>
+        <view wx:if="{{item.mine}}" class="lb-comment-del k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="delComment" aria-role="button" aria-label="删除评论">
+          <text class="lb-comment-del-text">删除</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="lb-comment-inputrow">
+      <input class="lb-input" value="{{commentBody}}" bindinput="onCommentInput" placeholder="写一句点评…" confirm-type="send" bindconfirm="sendComment" aria-label="写评论" />
+      <view class="lb-send k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="sendComment" aria-role="button" aria-label="发送评论">
+        <text class="lb-send-text">发送</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showMeta}}" class="lb-drawer lb-drawer-meta">
+    <view class="lb-drawer-head">
+      <text class="lb-drawer-title">标注时间 · 地点 · 标签</text>
+      <view class="lb-drawer-close k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="toggleMeta" aria-role="button" aria-label="关闭标注">
+        <image class="lb-topicon lb-dark" src="{{icons.close}}" mode="aspectFit"></image>
+      </view>
+    </view>
+    <scroll-view class="lb-meta-scroll" scroll-y>
+      <view class="lb-meta-body">
+        <view class="lb-field">
+          <text class="lb-label">文字</text>
+          <input class="lb-input" value="{{draft.caption}}" data-field="caption" bindinput="onDraft" placeholder="这张照片的故事…" aria-label="照片文字" />
+        </view>
+        <view class="lb-field">
+          <text class="lb-label">日期</text>
+          <picker mode="date" value="{{draft.takenAt}}" data-field="takenAt" bindchange="onDraft">
+            <view class="lb-picker k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" aria-role="button" aria-label="选择拍摄日期">
+              <text class="lb-picker-text">{{draft.takenAt || '选择日期'}}</text>
+            </view>
+          </picker>
+        </view>
+        <view class="lb-field">
+          <text class="lb-label">地点</text>
+          <input class="lb-input" value="{{draft.place}}" data-field="place" bindinput="onDraft" placeholder="在哪里拍的…" aria-label="拍摄地点" />
+        </view>
+        <view class="lb-field">
+          <text class="lb-label">地图位置 · {{current.city || '未设城市'}}</text>
+          <view class="lb-picker k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="pickPlace" aria-role="button" aria-label="在地图上选择拍摄位置">
+            <text class="lb-picker-text">{{current.lat === null || current.lat === undefined ? '在地图上选位置' : '已定位 · 重新选点'}}</text>
+          </view>
+        </view>
+        <view class="lb-field">
+          <text class="lb-label">标签</text>
+          <view class="lb-tags">
+            <view wx:for="{{current.tags}}" wx:key="*this" class="lb-tag k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-tag="{{item}}" bindtap="removeTag" aria-role="button" aria-label="移除标签 {{item}}">
+              <text class="lb-tag-text">{{item}} ×</text>
+            </view>
+            <view class="lb-tag-add">
+              <input class="lb-tag-input" value="{{tagInput}}" bindinput="onTagInput" placeholder="+ 标签" confirm-type="done" bindconfirm="addTag" aria-label="添加标签" />
+            </view>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="lb-drawer-foot">
+      <view class="lb-savebtn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="saveMeta" aria-role="button" aria-label="保存标注">
+        <text class="lb-savebtn-text">保存标注</text>
+      </view>
+    </view>
+  </view>
+</view>

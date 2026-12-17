@@ -1,0 +1,26 @@
+/* 按压交互唯一真源 · 改这里，不改页面
+   按压统一走 hover-class（Skyline 不支持 :active）；
+   过渡只允许 transform / opacity，禁止 box-shadow / background / 尺寸参与动画。
+   材质配方（主/次/三级、卡片）见 spec 2026-12-11-ui-kit-material-motion，按文件内联以避开页面 wxss 级联顺序。 */
+
+.k-tap {
+  transition-property: transform, opacity;
+  transition-duration: var(--k-dur-release, 260ms);
+  transition-timing-function: var(--k-ease-bounce, cubic-bezier(0.18, 1.62, 0.32, 1));
+}
+.k-press {
+  transition-duration: var(--k-dur-tap, 90ms);
+  transition-timing-function: var(--k-ease-press, cubic-bezier(0.2, 0, 0, 1));
+  transform: translateY(1rpx) scale(0.96);
+}
+.k-press-sm {
+  transition-duration: var(--k-dur-tap, 90ms);
+  transition-timing-function: var(--k-ease-press, cubic-bezier(0.2, 0, 0, 1));
+  transform: translateY(1rpx) scale(0.9);
+}
+.k-press-fade {
+  transition-duration: var(--k-dur-tap, 90ms);
+  transition-timing-function: var(--k-ease-press, cubic-bezier(0.2, 0, 0, 1));
+  transform: translateY(1rpx);
+  opacity: 0.82;
+}

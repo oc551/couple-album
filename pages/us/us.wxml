@@ -1,0 +1,199 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}}" style="{{layoutStyle}}">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <view class="us-head">
+    <view class="us-back k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="goBack" aria-role="button" aria-label="返回"><text class="us-back-text">‹</text></view>
+    <view class="us-title-pill"><text class="us-title">我们</text></view>
+    <view class="us-spacer"></view>
+  </view>
+
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+
+  <scroll-view class="us-scroll" scroll-y type="list" scroll-top="{{scrollTop}}">
+    <view class="us-profile">
+      <view class="us-avatars">
+        <view class="us-person">
+          <button class="us-avatar-btn k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" open-type="chooseAvatar" bindchooseavatar="onAvatar" aria-label="更换我的头像">
+            <image class="us-avatar" src="{{meAvatar || icons.bow}}" mode="aspectFill"></image>
+          </button>
+          <input class="us-person-name us-name" type="nickname" value="{{meName}}" placeholder="我" bindblur="onName" maxlength="40" aria-label="我的昵称" />
+        </view>
+        <view class="us-avatars-link">
+          <image class="us-avatars-mark" src="{{icons.heart}}" mode="aspectFit"></image>
+        </view>
+        <view class="us-person">
+          <view class="us-avatar-btn us-avatar-static">
+            <image class="us-avatar" src="{{partnerAvatar || icons.us}}" mode="aspectFill"></image>
+          </view>
+          <text class="us-person-name">{{partnerName}}</text>
+        </view>
+      </view>
+      <view class="us-hero">
+        <text class="us-days-label">我们已经在一起</text>
+        <view class="us-days-line">
+          <text class="us-days-num">{{days}}</text>
+          <text class="us-days-unit">天</text>
+        </view>
+        <picker mode="date" value="{{togetherSince}}" bindchange="onTogetherSince">
+          <view class="us-together-edit k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" aria-role="button" aria-label="修改在一起日期">
+            <text class="us-together-date">{{togetherSince}} 起</text>
+            <text class="us-together-edit-text">修改</text>
+          </view>
+        </picker>
+        <text wx:if="{{nextAnniText}}" class="us-next-anni">{{nextAnniText}}</text>
+      </view>
+    </view>
+
+    <view class="us-grid">
+      <view class="us-card">
+        <view class="us-card-head">
+          <view class="us-card-icon"><image class="us-card-icon-img" src="{{icons.pin}}" mode="aspectFit"></image></view>
+          <view class="us-card-heading">
+            <text class="us-card-title">纪念日</text>
+            <text class="us-card-sub">把重要的日子好好收藏</text>
+          </view>
+        </view>
+        <view wx:if="{{anniversaries.length}}" class="us-list">
+          <view wx:for="{{anniversaries}}" wx:key="id" class="us-row">
+            <view class="us-row-body">
+              <text class="us-row-main">{{item.title}}</text>
+              <text class="us-row-sub">{{item.date}} · {{item.daysUntil === 0 ? '就是今天' : '还有 ' + item.daysUntil + ' 天'}}</text>
+            </view>
+            <view class="us-del k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="delAnni" aria-role="button" aria-label="删除纪念日"><text class="us-del-text">×</text></view>
+          </view>
+        </view>
+        <text wx:else class="us-empty">还没有纪念日，先记一个吧</text>
+        <view class="us-form us-form-stack">
+          <input class="us-input" value="{{newAnniTitle}}" bindinput="onAnniTitle" placeholder="纪念日名称" aria-label="纪念日名称" />
+          <view class="us-form-row">
+            <picker class="us-picker-host" mode="date" value="{{newAnniDate}}" bindchange="onAnniDate">
+              <view class="us-picker k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" aria-role="button" aria-label="选择纪念日日期"><text class="us-picker-text">{{newAnniDate || '选择日期'}}</text></view>
+            </picker>
+            <view class="us-add k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="addAnni" aria-role="button" aria-label="添加纪念日"><text class="us-add-text">添加</text></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="us-card">
+        <view class="us-card-head">
+          <view class="us-card-icon us-icon-lav"><image class="us-card-icon-img" src="{{icons.heart}}" mode="aspectFit"></image></view>
+          <view class="us-card-heading">
+            <text class="us-card-title">愿望清单</text>
+            <text class="us-card-sub">想一起做的事，慢慢实现</text>
+          </view>
+        </view>
+        <view wx:if="{{wishes.length}}" class="us-list">
+          <view wx:for="{{wishes}}" wx:key="id" class="us-row">
+            <view class="us-wish-mark {{item.done ? 'is-done' : ''}}"><text wx:if="{{item.done}}" class="us-wish-check">✓</text></view>
+            <text class="us-row-main {{item.done ? 'us-done' : ''}}">{{item.title}}</text>
+            <view wx:if="{{!item.done}}" class="us-mini k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="startComplete" aria-role="button" aria-label="完成这个愿望"><text class="us-mini-text">完成</text></view>
+            <view class="us-del k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="delWish" aria-role="button" aria-label="删除这个愿望"><text class="us-del-text">×</text></view>
+          </view>
+        </view>
+        <text wx:else class="us-empty">写下第一个想一起实现的愿望吧</text>
+        <view class="us-form">
+          <input class="us-input" value="{{newWishTitle}}" bindinput="onWishTitle" placeholder="想一起做的事" aria-label="愿望内容" />
+          <view class="us-add k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="addWish" aria-role="button" aria-label="添加愿望"><text class="us-add-text">添加</text></view>
+        </view>
+        <view wx:if="{{pickingWish}}" class="us-pickerbox">
+          <text class="us-picker-label">选一张照片作为完成纪念</text>
+          <scroll-view class="us-pickgrid" scroll-x>
+            <view wx:for="{{pickPhotos}}" wx:key="id" class="us-pickcell k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="pickWishPhoto" aria-role="button" aria-label="选择这张照片">
+              <image class="us-pickthumb" src="{{item.thumb}}" mode="aspectFill"></image>
+            </view>
+          </scroll-view>
+          <view class="us-mini k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="cancelPick" aria-role="button" aria-label="取消选择照片"><text class="us-mini-text">取消</text></view>
+        </view>
+      </view>
+
+      <view class="us-card">
+        <view class="us-card-head">
+          <view class="us-card-icon us-icon-gold"><image class="us-card-icon-img" src="{{icons.check}}" mode="aspectFit"></image></view>
+          <view class="us-card-heading">
+            <text class="us-card-title">打卡 · {{monthLabel}}</text>
+            <text class="us-card-sub">本月已打卡 {{checkinDays.length}} 天</text>
+          </view>
+        </view>
+        <view wx:if="{{checkinDays.length}}" class="us-stamps">
+          <view wx:for="{{checkinDays}}" wx:key="*this" class="us-stamp"><text class="us-stamp-text">{{item}}</text></view>
+        </view>
+        <text wx:else class="us-empty">这个月还没有打卡，今天是个好开始</text>
+        <view class="us-add us-add-block k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="checkinToday" aria-role="button" aria-label="今天打卡"><text class="us-add-text">今天打卡</text></view>
+      </view>
+
+      <view class="us-card us-span2">
+        <view class="us-card-head">
+          <view class="us-card-icon us-icon-lav"><image class="us-card-icon-img" src="{{icons.info}}" mode="aspectFit"></image></view>
+          <view class="us-card-heading">
+            <text class="us-card-title">设置</text>
+            <text class="us-card-sub">让相册更合你们的心意</text>
+          </view>
+        </view>
+        <view class="us-settings">
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleSound" aria-role="button" aria-label="切换交互音">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{sound ? icons.soundOn : icons.soundOff}}" mode="aspectFit"></image><text class="us-label">交互音</text></view>
+            <view class="us-switch {{sound ? 'is-on' : ''}}"><view class="us-switch-dot"></view></view>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleMotion" aria-role="button" aria-label="切换减弱动效">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.bow}}" mode="aspectFit"></image><text class="us-label">减弱动效</text></view>
+            <view class="us-switch {{reduceMotion ? 'is-on' : ''}}"><view class="us-switch-dot"></view></view>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="remindAnni" aria-role="button" aria-label="开启纪念日提醒">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.heart}}" mode="aspectFit"></image><text class="us-label">纪念日提醒</text></view>
+            <text class="us-toggle-val">{{remindReady ? '去开启 ›' : '即将上线'}}</text>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="retryBackfill" aria-role="button" aria-label="补传原图">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.save}}" mode="aspectFit"></image><text class="us-label">仅 WiFi 补传原图</text></view>
+            <text class="us-toggle-val">{{lowDisk ? '空间不足已暂停' : '待补 ' + backfillPending + ' 张'}} ›</text>
+          </view>
+        </view>
+        <view class="us-advanced-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleAdvanced" aria-role="button" aria-label="展开高级设置">
+          <text class="us-advanced-text">高级设置</text>
+          <text class="us-chevron {{showAdvanced ? 'is-open' : ''}}">›</text>
+        </view>
+        <view wx:if="{{showAdvanced}}" class="us-advanced">
+          <text class="us-label">备份服务器</text>
+          <view class="us-form">
+            <input class="us-input" value="{{serverInput}}" bindinput="onServer" placeholder="留空即可离线使用" aria-label="备份服务器地址" />
+            <view class="us-add k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="saveServer" aria-role="button" aria-label="保存服务器地址"><text class="us-add-text">保存</text></view>
+          </view>
+          <text class="us-label">本机缓存上限 {{cacheLimitMB}} MB</text>
+          <view class="us-slider-wrap">
+            <slider class="us-slider" value="{{cacheLimitMB}}" min="100" max="2000" step="100" activeColor="#B8447C" bindchange="onCache" aria-label="调整本机缓存上限"></slider>
+          </view>
+          <text class="us-hint">只清理可再生的远端缓存副本，自传原图与本地照片始终保留</text>
+          <view class="us-toggle"><text class="us-label">当前主题</text><text class="us-toggle-val">星夜</text></view>
+          <view class="us-danger k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="logoutAll" aria-role="button" aria-label="退出所有设备"><text class="us-danger-text">退出所有设备</text></view>
+        </view>
+      </view>
+
+      <view class="us-card us-span2">
+        <view class="us-card-head">
+          <view class="us-card-icon us-icon-lav"><image class="us-card-icon-img" src="{{icons.book}}" mode="aspectFit"></image></view>
+          <view class="us-card-heading">
+            <text class="us-card-title">帮助与关于</text>
+            <text class="us-card-sub">使用说明、隐私与反馈</text>
+          </view>
+        </view>
+        <view class="us-settings">
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="showHelp" aria-role="button" aria-label="帮助与说明">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.book}}" mode="aspectFit"></image><text class="us-label">帮助与说明</text></view>
+            <text class="us-toggle-val">›</text>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="showPrivacy" aria-role="button" aria-label="隐私说明">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.heart}}" mode="aspectFit"></image><text class="us-label">隐私说明</text></view>
+            <text class="us-toggle-val">›</text>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="showAbout" aria-role="button" aria-label="关于情侣相册">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.info}}" mode="aspectFit"></image><text class="us-label">关于情侣相册</text></view>
+            <text class="us-toggle-val">›</text>
+          </view>
+          <view class="us-toggle k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="showFeedback" aria-role="button" aria-label="意见反馈">
+            <view class="us-setting-label"><image class="us-setting-icon" src="{{icons.comment}}" mode="aspectFit"></image><text class="us-label">意见反馈</text></view>
+            <text class="us-toggle-val">›</text>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view class="us-bottompad"></view>
+  </scroll-view>
+</view>

@@ -1,0 +1,207 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}}" style="{{layoutStyle}}" catchtouchmove="onPageTouchMove" catchtouchend="onPageTouchEnd" catchtouchcancel="onPageTouchCancel">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <view class="topbar">
+    <view class="soundbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="toggleSound" aria-role="button" aria-label="{{soundOn ? '关闭音效' : '打开音效'}}">
+      <image class="soundicon" src="{{soundOn ? icons.soundOn : icons.soundOff}}" mode="aspectFit"></image>
+    </view>
+    <text class="brand">情侣相册 · 晾回忆的绳子</text>
+    <view class="top-actions">
+      <bg-switcher id="bgSwitcher" inline></bg-switcher>
+      <view class="topchip k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="goUs" aria-role="button" aria-label="打开我们的页面">
+        <image class="topchip-icon" src="{{icons.us}}" mode="aspectFit"></image>
+      </view>
+    </view>
+  </view>
+
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+
+  <view class="herocard">
+    <image wx:if="{{pad}}" class="hero-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+    <view class="days-block">
+      <text class="days-label">TOGETHER · 我们在一起</text>
+      <view class="days-line">
+        <text class="days-num">{{days}}</text>
+        <text class="days-unit">天</text>
+      </view>
+    </view>
+    <text class="anni" wx:if="{{anniText}}">{{anniText}}</text>
+  </view>
+
+  <view wx:if="{{uploadPend > 0}}" class="upload-chip k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="retryUpload" aria-role="button" aria-label="重试上传待传照片">
+    <text class="upload-chip-text">待上传 {{uploadPend}} 张 · 点此重试</text>
+  </view>
+
+  <view wx:if="{{lastYear.length}}" class="lastyear">
+    <text class="lastyear-title">去年的今天 · {{lastYear.length}} 张</text>
+    <scroll-view class="lastyear-strip" scroll-x>
+      <image
+        wx:for="{{lastYear}}"
+        wx:key="id"
+        class="lastyear-thumb"
+        src="{{item.thumb320 || item.thumb}}"
+        mode="aspectFill"
+        data-id="{{item.id}}"
+        binderror="onImgError"
+      ></image>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{recent.length}}" class="lastyear">
+    <text class="lastyear-title">最近的回忆</text>
+    <scroll-view class="lastyear-strip" scroll-x>
+      <image
+        wx:for="{{recent}}"
+        wx:key="id"
+        class="lastyear-thumb"
+        src="{{item.thumb320 || item.thumb}}"
+        mode="aspectFill"
+        data-id="{{item.id}}"
+        binderror="onImgError"
+      ></image>
+    </scroll-view>
+  </view>
+
+  <view wx:if="{{pad}}" class="tablet-deco deco-rope-a {{reduceMotion ? '' : 'tablet-float'}}">
+    <image src="{{icons.bow}}" mode="aspectFit"></image>
+  </view>
+  <view wx:if="{{pad}}" class="tablet-deco deco-rope-b {{reduceMotion ? '' : 'tablet-float-slow'}}">
+    <image src="{{icons.us}}" mode="aspectFit"></image>
+  </view>
+
+  <view class="rope-area {{empty ? 'rope-area-empty' : ''}}" id="ropeArea">
+    <view class="rope-track {{panSpring && !reduceMotion ? 'pan-spring' : ''}}" style="width:{{trackW}}px;{{useWorklet ? '' : 'transform:translateX(' + offset + 'px);'}}" bindtouchstart="onTrackStart">
+      <image class="rope-svg" src="{{ropeSvg}}" mode="scaleToFill"></image>
+    <view wx:if="{{empty}}" class="empty-pins">
+      <view class="empty-pin" wx:for="{{emptyPins}}" wx:key="left" style="left:{{item.left}}%;top:{{item.top}}px;{{useWorklet ? 'transform:translate3d(-50%,0,0);' : 'transform:translate3d(-50%,' + ropeSway * item.swayFactor + 'px,0);'}}"></view>
+    </view>
+    <view
+      wx:for="{{clips}}"
+      wx:key="id"
+      class="clip {{dropId === item.id ? 'clip-drop' : ''}} {{drag.id === item.id && drag.moved ? 'clip-source-hidden' : ''}}"
+      style="left:{{item.left}}px;top:{{item.top}}px;{{useWorklet ? '' : 'transform:translate3d(0,' + ropeSway * item.swayFactor + 'px,0);'}}"
+      data-id="{{item.id}}"
+      catchtouchstart="onClipTouchStart"
+      bindlongpress="onClipLongPress"
+      aria-role="button"
+      aria-label="打开相册 {{item.title}}，共 {{item.count}} 张"
+    >
+      <view class="clip-tilt" style="transform:rotate({{item.tilt}}deg);">
+        <view class="clip-motion" style="{{drag.id === item.id && drag.moved ? dragStyle : clipStyles[item.id]}}">
+          <view wx:if="{{drag.id === item.id && drag.moved}}" class="clip-shadow" style="{{dragShadowStyle}}"></view>
+          <view class="hook">
+            <view class="hook-ring"></view>
+            <view class="hook-wire"></view>
+          </view>
+          <view class="polaroid">
+            <view class="stack stack-b"></view>
+            <view class="stack stack-a"></view>
+            <image wx:if="{{item.cover}}" class="polaroid-img" src="{{item.cover}}" mode="aspectFill" data-id="{{item.coverId}}" binderror="onImgError"></image>
+            <view wx:else class="polaroid-img polaroid-empty"></view>
+            <view wx:if="{{item.coverMedia === 'video'}}" class="clip-playbadge">
+              <image class="clip-playicon" src="{{icons.play}}" mode="aspectFit"></image>
+            </view>
+            <view class="polaroid-label">
+              <text class="polaroid-title">{{item.title}}</text>
+              <text class="polaroid-count">{{item.count}} 张</text>
+            </view>
+            <view wx:if="{{drag.id === item.id && drag.moved}}" class="clip-highlight" style="{{dragHighlightStyle}}"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{dropHint}}" class="drop-hint" style="left:{{dropHint.left}}px;top:{{dropHint.top}}px;" aria-hidden="true"></view>
+    </view>
+  </view>
+
+  <view id="clipDrag" class="clip-drag {{drag.active && drag.moved && dragItem.id ? '' : 'clip-drag-off'}}" style="{{dragWorklet ? '' : 'transform:translate3d(' + drag.left + 'px,' + drag.top + 'px,0);'}}">
+    <view class="clip-tilt" style="transform:rotate({{dragItem.tilt}}deg);">
+      <view class="clip-motion" id="clipDragMotion" style="{{dragWorklet ? '' : dragStyle}}">
+        <view class="clip-shadow" id="clipDragShadow" style="{{dragWorklet ? '' : dragShadowStyle}}"></view>
+        <view class="hook">
+          <view class="hook-ring"></view>
+          <view class="hook-wire"></view>
+        </view>
+        <view class="polaroid">
+          <view class="stack stack-b"></view>
+          <view class="stack stack-a"></view>
+          <image wx:if="{{dragItem.cover}}" class="polaroid-img" src="{{dragItem.cover}}" mode="aspectFill" data-id="{{dragItem.coverId}}" binderror="onImgError"></image>
+          <view wx:else class="polaroid-img polaroid-empty"></view>
+          <view wx:if="{{dragItem.coverMedia === 'video'}}" class="clip-playbadge">
+            <image class="clip-playicon" src="{{icons.play}}" mode="aspectFit"></image>
+          </view>
+          <view class="polaroid-label">
+            <text class="polaroid-title">{{dragItem.title}}</text>
+            <text class="polaroid-count">{{dragItem.count}} 张</text>
+          </view>
+          <view class="clip-highlight" id="clipDragHighlight" style="{{dragWorklet ? '' : dragHighlightStyle}}"></view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{empty}}" class="empty-card">
+    <image class="empty-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+    <text class="empty-title">绳子上还空着</text>
+    <text class="empty-copy">上传或从相册夹入第一夹回忆：可以拖拽调整位置，长按重命名，拖到下方纸篓删除。</text>
+    <view class="empty-actions">
+      <view class="btn-primary k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="upload" aria-role="button" aria-label="上传第一夹照片">
+        <text class="btn-primary-text">上传第一夹</text>
+      </view>
+      <view class="btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="seed" aria-role="button" aria-label="先看看示例回忆">
+        <text class="btn-ghost-text">先看看示例</text>
+      </view>
+      <view class="btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="openPicker" aria-role="button" aria-label="从相册选择照片夹上绳子">
+        <text class="btn-ghost-text">从相册夹入</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="trashzone {{trashActive ? 'trashzone-hot' : ''}} {{drag.active && drag.moved ? '' : 'trashzone-hidden'}}" aria-hidden="{{!(drag.active && drag.moved)}}">
+    <image class="trashicon" src="{{icons.trash}}" mode="aspectFit"></image>
+    <text class="trashtext">{{trashActive ? '松手删除整夹' : '拖到这里删除'}}</text>
+  </view>
+
+  <view wx:if="{{!empty}}" class="fabrow {{drag.active && drag.moved ? 'fabrow-hidden' : ''}}">
+    <view class="fab-secondary k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="openPicker" aria-role="button" aria-label="从相册选择照片夹上绳子">
+      <image class="fab-secondary-icon" src="{{icons.clip}}" mode="aspectFit"></image>
+      <text class="fab-secondary-text">从相册夹入</text>
+    </view>
+    <view class="fab k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="upload" aria-role="button" aria-label="上传新照片">
+      <image class="fab-icon" src="{{icons.plus}}" mode="aspectFit"></image>
+    </view>
+  </view>
+
+  <view wx:if="{{pickerOpen}}" class="picker-mask" bindtap="closePicker"></view>
+  <view wx:if="{{pickerOpen}}" class="picker-sheet">
+    <view class="picker-head">
+      <text class="picker-title">选照片夹成一夹 · 已选 {{pickerSel.length}}</text>
+      <view class="btn-primary picker-confirm k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="confirmPick" aria-role="button" aria-label="把已选照片夹上绳子">
+        <text class="btn-primary-text">夹上绳子</text>
+      </view>
+    </view>
+    <text class="picker-hint">夹入后会从原相册移动到这一夹</text>
+    <scroll-view class="picker-grid" scroll-y type="list">
+      <view class="picker-flex">
+        <view
+          wx:for="{{pickerList}}"
+          wx:key="id"
+          class="picker-item k-tap {{pickerSel.indexOf(item.id) >= 0 ? 'picker-item-sel' : ''}}"
+          hover-class="k-press"
+          hover-start-time="0"
+          hover-stay-time="120"
+          data-id="{{item.id}}"
+          bindtap="togglePick"
+          aria-role="button"
+          aria-label="{{pickerSel.indexOf(item.id) >= 0 ? '取消选择这张照片' : '选择这张照片'}}"
+        >
+          <image class="picker-thumb" src="{{item.thumb}}" mode="aspectFill" data-id="{{item.id}}" binderror="onImgError"></image>
+          <image wx:if="{{pickerSel.indexOf(item.id) >= 0}}" class="picker-check" src="{{icons.check}}" mode="aspectFit"></image>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <undo-toast id="undoToast" bind:undo="onUndoDelete"></undo-toast>
+  <upload-sheet id="uploadSheet" open="{{sheetOpen}}" album-id="{{sheetAlbum}}" bind:confirm="onSheetConfirm" bind:close="onSheetClose"></upload-sheet>
+  <mode-switcher id="modeSwitcher" current="rope"></mode-switcher>
+</view>

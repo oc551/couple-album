@@ -1,0 +1,50 @@
+<view wx:if="{{loggedOut}}" class="banner k-tap {{pad ? 'tablet' : ''}}" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="relogin">
+  <text class="banner-text">已退出所有设备 · 重新登录</text>
+</view>
+<view wx:elif="{{state === 'online' && uploadCount > 0}}" class="banner k-tap {{pad ? 'tablet' : ''}}" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleUpload">
+  <text class="banner-text">{{lowDisk ? '备份空间不足，暂停原图备份（压缩图仍会保存，清理空间后自动恢复） · ' : ''}}{{uploadTitle}} · {{uploadOpen ? '收起' : '查看'}}</text>
+</view>
+<view wx:elif="{{state !== 'online' || lowDisk}}" class="banner k-tap {{pad ? 'tablet' : ''}}" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="retry">
+  <text class="banner-text">{{lowDisk ? '备份空间不足，暂停原图备份（压缩图仍会保存，清理空间后自动恢复） · ' : ''}}{{state === 'online' ? '回忆已同步' : state === 'local' ? (pendingCount > 0 ? '还有 ' + pendingCount + ' 条回忆等待备份，连接后会自动同步' : '本地模式 · 回忆保存在这台设备') : state === 'syncing' ? '正在同步回忆…' + (uploadCount > 0 ? ' · ' + uploadCount + ' 张照片待上传' : '') : '当前离线 · ' + pendingCount + ' 条回忆排队中' + (uploadCount > 0 ? ' · ' + uploadCount + ' 张照片待上传' : '')}}</text>
+</view>
+<view wx:if="{{failedCount > 0}}" class="banner k-tap {{pad ? 'tablet' : ''}}" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="toggleFailed">
+  <text class="banner-text">{{failedCount}} 项未同步 · {{failedOpen ? '收起' : '查看'}}</text>
+</view>
+<view wx:if="{{uploadCount > 0 && uploadOpen && state === 'online' && !loggedOut}}" class="failed-panel {{pad ? 'tablet' : ''}}">
+  <view wx:for="{{uploadItems}}" wx:key="id" class="failed-row">
+    <text class="failed-label">{{item.label}}</text>
+    <text class="failed-msg">{{item.message}}</text>
+    <view class="failed-actions">
+      <view wx:if="{{item.state !== 'uploading'}}" class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-id="{{item.id}}" bindtap="retryUploadOne" aria-role="button" aria-label="重试上传这张照片">
+        <text class="failed-btn-text">重试</text>
+      </view>
+    </view>
+  </view>
+  <view class="failed-actions">
+    <view class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="retryAllUpload" aria-role="button" aria-label="全部重试上传">
+      <text class="failed-btn-text">全部重试</text>
+    </view>
+  </view>
+</view>
+<view wx:if="{{failedCount > 0 && failedOpen}}" class="failed-panel {{pad ? 'tablet' : ''}}">
+  <view wx:for="{{failedItems}}" wx:key="opId" class="failed-row">
+    <text class="failed-label">{{item.label}}</text>
+    <text class="failed-msg">{{item.message}}</text>
+    <view class="failed-actions">
+      <view class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-id="{{item.opId}}" bindtap="retryOne" aria-role="button" aria-label="重试这条改动">
+        <text class="failed-btn-text">重试</text>
+      </view>
+      <view class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-id="{{item.opId}}" bindtap="discardOne" aria-role="button" aria-label="丢弃这条改动">
+        <text class="failed-btn-text">丢弃</text>
+      </view>
+    </view>
+  </view>
+  <view class="failed-actions">
+    <view class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="retryAll" aria-role="button" aria-label="全部重试">
+      <text class="failed-btn-text">全部重试</text>
+    </view>
+    <view class="failed-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="discardAll" aria-role="button" aria-label="全部丢弃">
+      <text class="failed-btn-text">全部丢弃</text>
+    </view>
+  </view>
+</view>

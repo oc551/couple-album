@@ -1,0 +1,206 @@
+@import "../../styles/kit.wxss";
+.bg-btn {
+  position: fixed;
+  top: calc(96rpx + env(safe-area-inset-top));
+  right: 24rpx;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--k-glass-2);
+  border: 2rpx solid var(--k-edge);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--k-sh-1);
+  z-index: 95;
+}
+.bg-btn-icon {
+  width: 24px;
+  height: 24px;
+}
+.bg-btn.inline {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  box-shadow: none;
+  z-index: 6;
+}
+.bg-btn.inline .bg-btn-icon {
+  width: 22px;
+  height: 22px;
+}
+.tablet .bg-btn.inline {
+  width: 48px;
+  height: 48px;
+}
+.tablet .bg-btn.inline .bg-btn-icon {
+  width: 24px;
+  height: 24px;
+}
+.bg-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(36, 31, 38, 0.45);
+  z-index: 96;
+  animation: k-fade var(--k-dur-fade, 180ms) linear both;
+}
+.bg-sheet {
+  position: fixed;
+  left: 24rpx;
+  right: 24rpx;
+  top: calc(190rpx + env(safe-area-inset-top));
+  max-height: calc(100vh - 190rpx - env(safe-area-inset-top) - 24rpx - var(--sab, env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(255, 253, 251, 0.97);
+  border: 3rpx solid rgba(143, 127, 168, 0.22);
+  border-radius: 28rpx;
+  padding: 28rpx;
+  z-index: 97;
+  box-shadow: 0 18rpx 44rpx rgba(58, 49, 64, 0.16);
+  animation: k-rise var(--k-dur-settle, 320ms) var(--k-ease-settle, cubic-bezier(0.34, 1.56, 0.64, 1)) both;
+}
+.bg-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+.bg-title {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--k-ink);
+}
+.bg-close {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.bg-close-icon {
+  width: 24px;
+  height: 24px;
+}
+.bg-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.bg-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+.bg-item {
+  position: relative;
+  width: calc((100% - 48rpx) / 4);
+  border: 3rpx solid rgba(143, 127, 168, 0.3);
+  border-radius: 16rpx;
+  overflow: hidden;
+  padding-bottom: 8rpx;
+  background: var(--k-bg);
+}
+.bg-item-active {
+  border-color: var(--k-accent-deep);
+  transform: scale(1.04);
+  box-shadow: 0 8rpx 20rpx rgba(184, 68, 124, 0.22);
+}
+.bg-item-active.k-press {
+  transform: scale(0.96);
+}
+.bg-thumb {
+  width: 100%;
+  height: 150rpx;
+}
+.bg-check {
+  position: absolute;
+  top: 6rpx;
+  right: 6rpx;
+  width: 32rpx;
+  height: 32rpx;
+  background: rgba(255, 253, 251, 0.9);
+  border-radius: 50%;
+}
+.bg-name {
+  display: block;
+  font-size: var(--k-fs-sm);
+  line-height: 30rpx;
+  color: var(--k-ink-soft);
+  text-align: center;
+}
+.bg-hint {
+  display: block;
+  margin-top: 18rpx;
+  font-size: var(--k-fs-sm);
+  line-height: 30rpx;
+  color: var(--k-ink-soft);
+}
+.bg-btn.tablet {
+  width: 56px;
+  height: 56px;
+  border-width: 2px;
+}
+.bg-btn.tablet .bg-btn-icon {
+  width: 26px;
+  height: 26px;
+}
+.bg-sheet.tablet {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  width: 720px;
+  max-width: calc(100% - 48px);
+  padding: 20px;
+  border-width: 2px;
+  border-radius: 20px;
+  box-shadow: 0 14px 40px rgba(36, 31, 38, 0.35);
+}
+.bg-sheet.tablet .bg-head {
+  margin-bottom: 14px;
+}
+.bg-sheet.tablet .bg-title {
+  font-size: 18px;
+}
+.bg-sheet.tablet .bg-close {
+  width: 44px;
+  height: 44px;
+}
+.bg-sheet.tablet .bg-close-icon {
+  width: 22px;
+  height: 22px;
+}
+.bg-sheet.tablet .bg-grid {
+  gap: 12px;
+}
+.bg-sheet.tablet .bg-item {
+  width: calc((100% - 60px) / 6);
+  border-width: 1px;
+  border-radius: 10px;
+  padding-bottom: 6px;
+}
+.bg-sheet.tablet .bg-thumb {
+  height: 96px;
+}
+.bg-sheet.tablet .bg-check {
+  width: 22px;
+  height: 22px;
+}
+.bg-sheet.tablet .bg-name {
+  font-size: 12px;
+  line-height: 18px;
+}
+.bg-sheet.tablet .bg-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  line-height: 18px;
+}

@@ -1,0 +1,17 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}}" style="{{layoutStyle}}">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <view class="fp-head">
+    <view class="fp-back k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="goBack" aria-role="button" aria-label="返回"><text class="fp-back-text">‹</text></view>
+    <text class="fp-title">足迹</text>
+    <view class="fp-spacer"></view>
+  </view>
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+  <view class="fp-soon">
+    <image class="fp-soon-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+    <text class="fp-soon-title">足迹功能即将上线</text>
+    <text class="fp-soon-copy">还在准备中，之后可以在这里按城市回看你们一起走过的地方。</text>
+    <view class="fp-soon-badge" aria-disabled="true">
+      <text class="fp-soon-badge-text">敬请期待</text>
+    </view>
+  </view>
+</view>

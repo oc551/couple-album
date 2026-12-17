@@ -1,0 +1,364 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}} {{portrait ? 'stack' : ''}} {{short ? 'short' : ''}} {{short && spread.type !== 'cover' ? 'short-inner' : ''}} {{landscape ? 'landscape' : ''}}" style="{{layoutStyle}}">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <view class="book-head">
+    <view class="book-title-wrap k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="rename" aria-role="button" aria-label="重命名相册">
+      <image class="book-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+      <text class="book-title">{{albumTitle}}</text>
+    </view>
+    <text wx:if="{{!empty}}" class="book-pageind">第 {{index + 1}} / {{spreadCount}} 页</text>
+    <bg-switcher id="bgSwitcher" inline></bg-switcher>
+  </view>
+
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+
+  <view class="book-stage {{landing ? 'is-landing' : ''}} {{!empty && short && !portrait && spread.type === 'cover' ? 'compact-stage' : ''}}" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd" bindtouchcancel="onStageCancel">
+    <view wx:if="{{preload.length}}" class="book-preload" aria-hidden="true">
+      <image wx:for="{{preload}}" wx:for-item="pre" wx:key="id" class="book-preload-img" src="{{pre.src}}" mode="aspectFit"></image>
+    </view>
+    <view wx:if="{{pad}}" class="book-pages book-pages-a"></view>
+    <view wx:if="{{pad}}" class="book-pages book-pages-b"></view>
+    <view wx:if="{{pad}}" class="book-ribbon"></view>
+    <view wx:if="{{empty}}" class="book-empty">
+      <image class="book-empty-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+      <text class="book-empty-title">这一夹还没有照片</text>
+      <text class="book-empty-copy">把第一张回忆加进来，这里就会变成你们的纪念册</text>
+      <view class="btn-primary k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="addPhoto" aria-role="button" aria-label="加照片进这一夹">
+        <text class="btn-primary-text">＋ 加照片进这一夹</text>
+      </view>
+    </view>
+    <view wx:if="{{spread.type === 'cover' && !empty}}" class="spread cover" catchtouchstart="onCoverStart" catchtouchmove="onCoverMove" catchtouchend="onCoverEnd" catchtouchcancel="onCoverCancel">
+      <view class="cover-frame {{coverThumb ? 'has-photo' : 'no-photo'}}">
+        <image class="cover-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+        <view wx:if="{{coverThumb}}" class="cover-photo-wrap">
+          <image class="cover-photo" src="{{coverThumb}}" mode="aspectFill" data-id="{{coverId}}" binderror="onImgError"></image>
+          <view wx:if="{{coverMedia === 'video'}}" class="cover-play">
+            <image class="cover-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+          </view>
+          <view class="cover-tape"></view>
+        </view>
+        <view class="cover-copy">
+          <text class="cover-title">{{albumTitle}}</text>
+          <view class="cover-meta">
+            <text wx:if="{{rangeText}}" class="cover-range">{{rangeText}}</text>
+            <text class="cover-count">{{spreadCount - 1}} 张回忆</text>
+          </view>
+          <view class="cover-lace"></view>
+          <text class="cover-hint">{{portrait ? '左右滑动翻页 · 翻开后可写手记和评论' : '左右滑动翻页 · 右页写感受与标签'}}</text>
+        </view>
+      </view>
+    </view>
+    <view wx:elif="{{!portrait}}" class="spread">
+      <view class="leaf leaf-left">
+        <view class="leaf-media" catchtouchstart="onLeafStart" catchtouchmove="onLeafMove" catchtouchend="onLeafEnd" catchtouchcancel="onLeafCancel">
+          <image id="bookLeafPhoto" class="leaf-photo" src="{{spread.thumb}}" mode="{{portrait ? 'aspectFill' : 'aspectFit'}}" data-id="{{spread.id}}" binderror="onImgError"></image>
+          <view wx:if="{{spread.media === 'video'}}" class="leaf-play">
+            <image class="leaf-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+          </view>
+        </view>
+        <view class="leaf-pin"></view>
+        <text class="leaf-date">{{spread.dateText}}{{spread.place ? ' · ' + spread.place : ''}}</text>
+      </view>
+      <view class="leaf leaf-right" catchtouchstart="onPageStart" catchtouchmove="onPageMove" catchtouchend="onPageEnd" catchtouchcancel="onPageCancel">
+        <input class="journal-caption journal-caption-input" value="{{captionDraft}}" data-id="{{spread.id}}" data-nodrag="1" bindinput="onCaption" placeholder="给这一页起句话…" aria-label="这一页的标题" />
+        <view class="journal-row">
+          <picker mode="date" value="{{spread.dateValue}}" bindchange="onDate">
+            <view class="journal-date k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-nodrag="1" aria-role="button" aria-label="修改这一页的日期">{{spread.dateText}}</view>
+          </picker>
+          <input class="journal-place" value="{{placeDraft}}" data-nodrag="1" bindinput="onPlace" placeholder="地点" aria-label="地点" />
+        </view>
+        <textarea class="journal-note" value="{{noteDraft}}" data-nodrag="1" bindinput="onNote" placeholder="写感受、心得、那天的小事…" maxlength="2000" aria-label="手记内容"></textarea>
+        <view class="journal-tags" data-nodrag="1" catchtouchstart="noop">
+          <view wx:for="{{spread.tags}}" wx:for-item="tag" wx:key="*this" class="tag k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-tag="{{tag}}" bindtap="removeTag" aria-role="button" aria-label="删除标签 {{tag}}">
+            <text class="tag-text">{{tag}} ×</text>
+          </view>
+          <input class="tag-input" value="{{tagInput}}" data-nodrag="1" bindinput="onTagInput" bindconfirm="addTag" placeholder="+ 标签" aria-label="添加标签" />
+        </view>
+        <view class="journal-actions" data-nodrag="1" catchtouchstart="noop">
+          <view class="j-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="like" aria-role="button" aria-label="{{liked ? '取消喜欢' : '喜欢这一页'}}">
+            <image class="j-icon" src="{{liked ? icons.skullOn : icons.skull}}" mode="aspectFit"></image>
+            <text class="j-num">{{likeCount}}</text>
+          </view>
+          <view class="j-action j-danger k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="deletePage" aria-role="button" aria-label="删除这一页">
+            <image class="j-icon" src="{{icons.trash}}" mode="aspectFit"></image>
+          </view>
+        </view>
+        <scroll-view class="journal-comments" scroll-y type="list" data-nodrag="1">
+          <view wx:for="{{comments}}" wx:for-item="cm" wx:key="id" class="j-comment" data-nodrag="1">
+            <text class="j-comment-author" data-nodrag="1">{{cm.authorName}}：</text>
+            <text class="j-comment-body" data-nodrag="1">{{cm.body}}</text>
+            <view class="j-del-hit k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{cm.id}}" data-nodrag="1" bindtap="delComment" aria-role="button" aria-label="删除评论"><text class="j-comment-del" data-nodrag="1">删除</text></view>
+          </view>
+        </scroll-view>
+        <view class="journal-inputrow" data-nodrag="1" catchtouchstart="noop">
+          <input class="journal-input" value="{{commentBody}}" data-nodrag="1" bindinput="onComment" bindconfirm="sendComment" placeholder="点评这一页…" aria-label="写评论" />
+          <view class="journal-send k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="sendComment" aria-role="button" aria-label="发送评论">
+            <text class="journal-send-text">发送</text>
+          </view>
+        </view>
+        <view class="page-edge" catchtouchstart="onPageStart" catchtouchmove="onPageMove" catchtouchend="onPageEnd" catchtouchcancel="onPageCancel"></view>
+      </view>
+    </view>
+    <view wx:if="{{portrait && !empty && (spread.type !== 'cover' || following)}}" class="stack-under {{following ? 'is-revealing' : ''}}">
+      <view wx:for="{{stackUnder}}" wx:for-item="card" wx:key="id" class="stack-card stack-depth-{{card.depth}} {{card.isCover ? 'stack-cover' : ''}}">
+        <block wx:if="{{card.isCover}}">
+          <view class="cover-frame {{coverThumb ? 'has-photo' : 'no-photo'}}">
+            <image class="cover-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+            <view wx:if="{{coverThumb}}" class="cover-photo-wrap">
+              <image class="cover-photo" src="{{coverThumb}}" mode="aspectFill" data-id="{{coverId}}" binderror="onImgError"></image>
+              <view wx:if="{{coverMedia === 'video'}}" class="cover-play">
+                <image class="cover-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+              </view>
+              <view class="cover-tape"></view>
+            </view>
+            <view class="cover-copy">
+              <text class="cover-title">{{albumTitle}}</text>
+              <view class="cover-meta">
+                <text wx:if="{{rangeText}}" class="cover-range">{{rangeText}}</text>
+                <text class="cover-count">{{spreadCount - 1}} 张回忆</text>
+              </view>
+              <view class="cover-lace"></view>
+              <text class="cover-hint">{{portrait ? '左右滑动翻页 · 翻开后可写手记和评论' : '左右滑动翻页 · 右页写感受与标签'}}</text>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="stack-photo-wrap">
+            <image class="stack-photo" src="{{card.thumb}}" mode="aspectFill" data-id="{{card.id}}" binderror="onImgError"></image>
+            <view wx:if="{{card.media === 'video'}}" class="leaf-play">
+              <image class="leaf-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+            </view>
+            <view class="leaf-pin"></view>
+          </view>
+          <view class="stack-strip">
+            <text class="stack-date">{{card.dateText}}{{card.place ? ' · ' + card.place : ''}}</text>
+            <text wx:if="{{card.caption}}" class="stack-caption">{{card.caption}}</text>
+            <text wx:if="{{card.note}}" class="stack-note">{{card.note}}</text>
+          </view>
+          <view class="journal-actions">
+            <view class="j-action">
+              <image class="j-icon" src="{{card.liked ? icons.skullOn : icons.skull}}" mode="aspectFit"></image>
+              <text class="j-num">{{card.likeCount}}</text>
+            </view>
+            <view class="j-action">
+              <text class="j-text">手记</text>
+            </view>
+            <view class="j-action">
+              <text class="j-text">大图/标注</text>
+            </view>
+            <view class="j-action j-danger">
+              <image class="j-icon" src="{{icons.trash}}" mode="aspectFit"></image>
+            </view>
+          </view>
+        </block>
+      </view>
+    </view>
+    <view wx:if="{{portrait && spread.type !== 'cover'}}" class="stack-top" catchtouchstart="onCardStart" catchtouchmove="onCardMove" catchtouchend="onCardEnd" catchtouchcancel="onCardCancel">
+      <view id="bookStackPhoto" class="stack-photo-wrap k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="openLightbox" aria-role="button" aria-label="看大图">
+        <image class="stack-photo" src="{{spread.thumb}}" mode="aspectFill" data-id="{{spread.id}}" binderror="onImgError"></image>
+        <view wx:if="{{spread.media === 'video'}}" class="leaf-play">
+          <image class="leaf-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+        </view>
+        <view class="leaf-pin"></view>
+      </view>
+      <view class="stack-strip">
+        <text class="stack-date">{{spread.dateText}}{{spread.place ? ' · ' + spread.place : ''}}</text>
+        <text wx:if="{{captionDraft}}" class="stack-caption">{{captionDraft}}</text>
+        <text wx:if="{{noteDraft}}" class="stack-note">{{noteDraft}}</text>
+      </view>
+      <view class="journal-actions" data-nodrag="1" catchtouchstart="noop">
+        <view class="j-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="like" aria-role="button" aria-label="{{liked ? '取消喜欢' : '喜欢这一页'}}">
+          <image class="j-icon" src="{{liked ? icons.skullOn : icons.skull}}" mode="aspectFit"></image>
+          <text class="j-num">{{likeCount}}</text>
+        </view>
+        <view class="j-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="openNote" aria-role="button" aria-label="写手记和评论">
+          <text class="j-text">手记</text>
+        </view>
+        <view class="j-action k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="openLightbox" aria-role="button" aria-label="看大图并编辑标注">
+          <text class="j-text">大图/标注</text>
+        </view>
+        <view class="j-action j-danger k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="deletePage" aria-role="button" aria-label="删除这一页">
+          <image class="j-icon" src="{{icons.trash}}" mode="aspectFit"></image>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{following && preview && preview.type === 'page' && !portrait}}" class="preview-half {{followDir === 'next' ? 'preview-half-next' : 'preview-half-prev'}}">
+      <view wx:if="{{followDir === 'next'}}" class="leaf leaf-right">
+        <text class="journal-caption">{{preview.caption}}</text>
+        <text class="preview-meta">{{preview.dateText}}{{preview.place ? ' · ' + preview.place : ''}}</text>
+        <text class="preview-note">{{preview.note}}</text>
+        <view class="preview-tags">
+          <view wx:for="{{preview.tags}}" wx:for-item="tag" wx:key="*this" class="tag"><text class="tag-text">{{tag}}</text></view>
+        </view>
+      </view>
+      <view wx:else class="leaf leaf-left">
+        <image class="leaf-photo" src="{{preview.thumb}}" mode="{{portrait ? 'aspectFill' : 'aspectFit'}}"></image>
+        <view class="leaf-pin"></view>
+        <text class="leaf-date">{{preview.dateText}}{{preview.place ? ' · ' + preview.place : ''}}</text>
+      </view>
+    </view>
+    <view wx:if="{{preview && !portrait}}" class="preview-spread" style="opacity:{{previewOpacity}};">
+      <block wx:if="{{preview.type === 'page'}}">
+        <view class="leaf leaf-left">
+          <image class="leaf-photo" src="{{preview.thumb}}" mode="{{portrait ? 'aspectFill' : 'aspectFit'}}"></image>
+          <view class="leaf-pin"></view>
+          <text class="leaf-date">{{preview.dateText}}{{preview.place ? ' · ' + preview.place : ''}}</text>
+        </view>
+        <view class="leaf leaf-right">
+          <text class="journal-caption">{{preview.caption}}</text>
+          <text class="preview-meta">{{preview.dateText}}{{preview.place ? ' · ' + preview.place : ''}}</text>
+          <text class="preview-note">{{preview.note}}</text>
+          <view class="preview-tags">
+            <view wx:for="{{preview.tags}}" wx:for-item="tag" wx:key="*this" class="tag"><text class="tag-text">{{tag}}</text></view>
+          </view>
+        </view>
+      </block>
+      <view wx:else class="preview-cover">
+        <view class="cover-frame {{coverThumb ? 'has-photo' : 'no-photo'}}">
+          <image class="cover-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+          <view wx:if="{{coverThumb}}" class="cover-photo-wrap">
+            <image class="cover-photo" src="{{coverThumb}}" mode="aspectFill"></image>
+            <view wx:if="{{coverMedia === 'video'}}" class="cover-play">
+              <image class="cover-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+            </view>
+            <view class="cover-tape"></view>
+          </view>
+          <view class="cover-copy">
+            <text class="cover-title">{{albumTitle}}</text>
+            <view class="cover-meta">
+              <text wx:if="{{rangeText}}" class="cover-range">{{rangeText}}</text>
+              <text class="cover-count">{{spreadCount - 1}} 张回忆</text>
+            </view>
+            <view class="cover-lace"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{following}}" class="follow-leaf follow-{{followDir}} {{flipCover ? 'follow-cover' : ''}} {{followBack ? 'follow-back' : ''}}" style="{{useWorklet ? '' : followStyle}}">
+      <view class="follow-front">
+        <view wx:if="{{flipCover}}" class="follow-cover-face">
+          <view class="cover-frame {{coverThumb ? 'has-photo' : 'no-photo'}}">
+            <image class="cover-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+            <view wx:if="{{coverThumb}}" class="cover-photo-wrap">
+              <image class="cover-photo" src="{{coverThumb}}" mode="aspectFill" data-id="{{coverId}}" binderror="onImgError"></image>
+              <view wx:if="{{coverMedia === 'video'}}" class="cover-play">
+                <image class="cover-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+              </view>
+              <view class="cover-tape"></view>
+            </view>
+            <view class="cover-copy">
+              <text class="cover-title">{{albumTitle}}</text>
+              <view class="cover-meta">
+                <text wx:if="{{rangeText}}" class="cover-range">{{rangeText}}</text>
+                <text class="cover-count">{{spreadCount - 1}} 张回忆</text>
+              </view>
+              <view class="cover-lace"></view>
+              <text class="cover-hint">{{portrait ? '左右滑动翻页 · 翻开后可写手记和评论' : '左右滑动翻页 · 右页写感受与标签'}}</text>
+            </view>
+          </view>
+        </view>
+        <view wx:elif="{{portrait}}" class="stack-flip-face">
+          <view class="stack-photo-wrap">
+            <image class="stack-photo" src="{{flipPage.thumb}}" mode="aspectFill"></image>
+            <view wx:if="{{flipPage.media === 'video'}}" class="leaf-play">
+              <image class="leaf-play-icon" src="{{icons.play}}" mode="aspectFit"></image>
+            </view>
+            <view class="leaf-pin"></view>
+          </view>
+          <view class="stack-strip">
+            <text class="stack-date">{{flipPage.dateText}}{{flipPage.place ? ' · ' + flipPage.place : ''}}</text>
+            <text wx:if="{{captionDraft}}" class="stack-caption">{{captionDraft}}</text>
+            <text wx:if="{{noteDraft}}" class="stack-note">{{noteDraft}}</text>
+          </view>
+          <view class="journal-actions">
+            <view class="j-action">
+              <image class="j-icon" src="{{liked ? icons.skullOn : icons.skull}}" mode="aspectFit"></image>
+              <text class="j-num">{{likeCount}}</text>
+            </view>
+            <view class="j-action">
+              <text class="j-text">手记</text>
+            </view>
+            <view class="j-action">
+              <text class="j-text">大图/标注</text>
+            </view>
+            <view class="j-action j-danger">
+              <image class="j-icon" src="{{icons.trash}}" mode="aspectFit"></image>
+            </view>
+          </view>
+        </view>
+        <view wx:elif="{{followDir === 'next'}}" class="follow-journal">
+          <text class="follow-caption">{{flipPage.caption}}</text>
+          <text class="follow-meta">{{flipPage.dateText}}{{flipPage.place ? ' · ' + flipPage.place : ''}}</text>
+          <text class="follow-note">{{flipPage.note}}</text>
+          <view class="follow-tags">
+            <view wx:for="{{flipPage.tags}}" wx:for-item="tag" wx:key="*this" class="tag"><text class="tag-text">{{tag}}</text></view>
+          </view>
+        </view>
+        <view wx:else class="follow-leftface">
+          <image class="follow-photo" src="{{flipPage.thumb}}" mode="{{portrait ? 'aspectFill' : 'aspectFit'}}"></image>
+          <view class="leaf-pin"></view>
+          <text class="leaf-date">{{flipPage.dateText}}{{flipPage.place ? ' · ' + flipPage.place : ''}}</text>
+        </view>
+      </view>
+      <view class="follow-reverse {{flipCover ? 'follow-reverse-cover' : ''}}">
+        <view wx:if="{{flipCover}}" class="follow-endpaper">
+          <image class="cover-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+          <text class="endpaper-title">OUR LITTLE ARCHIVE</text>
+          <text class="endpaper-sub">每一页，都是我们。</text>
+        </view>
+        <view wx:elif="{{portrait}}" class="stack-flip-back"></view>
+        <view wx:elif="{{followDir === 'next'}}" class="follow-leftface">
+          <image class="follow-photo" src="{{flipPage.thumb}}" mode="{{portrait ? 'aspectFill' : 'aspectFit'}}"></image>
+          <view class="leaf-pin"></view>
+          <text class="leaf-date">{{flipPage.dateText}}{{flipPage.place ? ' · ' + flipPage.place : ''}}</text>
+        </view>
+        <view wx:else class="follow-journal">
+          <text class="follow-caption">{{flipPage.caption}}</text>
+          <text class="follow-meta">{{flipPage.dateText}}{{flipPage.place ? ' · ' + flipPage.place : ''}}</text>
+          <text class="follow-note">{{flipPage.note}}</text>
+          <view class="follow-tags">
+            <view wx:for="{{flipPage.tags}}" wx:for-item="tag" wx:key="*this" class="tag"><text class="tag-text">{{tag}}</text></view>
+          </view>
+        </view>
+      </view>
+      <view class="follow-shade" style="{{useWorklet ? '' : 'opacity:' + followShade}}"></view>
+      <view class="follow-gloss" style="{{useWorklet ? '' : 'opacity:' + followGloss}}"></view>
+    </view>
+    <view wx:if="{{pad}}" class="book-spine"></view>
+    <view wx:if="{{pad}}" class="book-corner"></view>
+    <view wx:if="{{!empty}}" class="book-shadow" style="{{useWorklet ? '' : shadowStyle}}"></view>
+  </view>
+
+  <view wx:if="{{!empty}}" class="book-foot">
+    <view class="btn-primary k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="addPhoto" aria-role="button" aria-label="加照片进这一夹">
+      <text class="btn-primary-text">＋ 加照片进这一夹</text>
+    </view>
+  </view>
+
+  <view wx:if="{{noteSheet}}" class="note-mask" bindtap="closeNote" aria-role="button" aria-label="收起手记"></view>
+  <view wx:if="{{noteSheet}}" class="note-sheet">
+    <view class="note-sheet-head">
+      <text class="note-sheet-title">这一页的手记与评论</text>
+      <view class="note-sheet-close k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="closeNote" aria-role="button" aria-label="收起手记">
+        <text class="note-sheet-close-text">完成</text>
+      </view>
+    </view>
+    <textarea class="journal-note" value="{{noteDraft}}" data-nodrag="1" bindinput="onNote" placeholder="写感受、心得、那天的小事…" maxlength="2000" aria-label="手记内容"></textarea>
+    <scroll-view class="journal-comments" scroll-y type="list">
+      <view wx:for="{{comments}}" wx:for-item="cm" wx:key="id" class="j-comment">
+        <text class="j-comment-author">{{cm.authorName}}：</text>
+        <text class="j-comment-body">{{cm.body}}</text>
+        <view class="j-del-hit k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{cm.id}}" data-nodrag="1" bindtap="delComment" aria-role="button" aria-label="删除评论"><text class="j-comment-del" data-nodrag="1">删除</text></view>
+      </view>
+    </scroll-view>
+    <view class="journal-inputrow">
+      <input class="journal-input" value="{{commentBody}}" bindinput="onComment" bindconfirm="sendComment" placeholder="点评这一页…" aria-label="写评论" />
+      <view class="journal-send k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="sendComment" aria-role="button" aria-label="发送评论">
+        <text class="journal-send-text">发送</text>
+      </view>
+    </view>
+  </view>
+
+  <lightbox id="lightbox" wx:if="{{lightboxOpen}}" ids="{{lightboxIds}}" start="{{lightboxStart}}" source-rect="{{lightboxRect}}" source-id="{{lightboxSourceId}}" bind:close="closeLightbox" bind:deleted="onLightboxDeleted"></lightbox>
+  <upload-sheet id="uploadSheet" open="{{sheetOpen}}" album-id="{{albumId}}" bind:confirm="onSheetConfirm" bind:close="onSheetClose"></upload-sheet>
+  <mode-switcher id="modeSwitcher" current="book"></mode-switcher>
+</view>

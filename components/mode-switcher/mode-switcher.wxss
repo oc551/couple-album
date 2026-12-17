@@ -1,0 +1,68 @@
+@import "../../styles/kit.wxss";
+.mode-switcher {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(24rpx + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: row;
+  gap: 8px;
+  padding: 12rpx;
+  background: var(--k-glass-3);
+  border: 1rpx solid rgba(255, 253, 251, 0.3);
+  border-radius: 999rpx;
+  box-shadow: 0 18rpx 44rpx rgba(30, 23, 34, 0.34);
+  z-index: 90;
+}
+.ms-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4rpx;
+  min-width: 44px;
+  min-height: 44px;
+  width: 112rpx;
+  height: 96rpx;
+  border-radius: 999rpx;
+}
+.ms-active {
+  background: linear-gradient(180deg, #fffafc 0%, #f7e2ee 100%);
+  transform: translateY(-2rpx) scale(1.02);
+  box-shadow: 0 10rpx 22rpx rgba(184, 68, 124, 0.32);
+}
+.ms-active.k-press-sm {
+  transform: translateY(-2rpx) scale(0.95);
+}
+.ms-icon {
+  width: 44rpx;
+  height: 44rpx;
+}
+.ms-label {
+  font-size: var(--k-fs-sm);
+  line-height: 32rpx;
+  color: #e7dfee;
+  letter-spacing: 1rpx;
+}
+.ms-active .ms-label {
+  color: var(--k-mode-active);
+  font-weight: 700;
+}
+.mode-switcher.tablet {
+  gap: 10px;
+  padding: 10px;
+  border-width: 2px;
+  box-shadow: 0 8px 24px rgba(58, 49, 64, 0.22);
+}
+.mode-switcher.tablet .ms-btn {
+  width: 104px;
+  height: 68px;
+}
+.mode-switcher.tablet .ms-icon {
+  width: 24px;
+  height: 24px;
+}
+.mode-switcher.tablet .ms-label {
+  font-size: 12px;
+  line-height: 16px;
+}

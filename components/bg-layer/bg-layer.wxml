@@ -1,0 +1,5 @@
+<view class="bg-layer" aria-hidden="true">
+  <view class="bg-blur" style="background-image:url({{blurSrc}});"></view>
+  <view class="bg-main {{mainReady ? 'bg-main-ready' : ''}}" style="background-image:url({{src}});background-size:{{mainSize}};background-position:{{mainPos}};"></view>
+  <image class="bg-probe" src="{{src}}" data-src="{{src}}" aria-hidden="true" bindload="onMainLoad" binderror="onMainError"></image>
+</view>

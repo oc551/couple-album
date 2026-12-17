@@ -1,0 +1,33 @@
+<view class="bg-btn k-tap {{pad ? 'tablet' : ''}} {{inline ? 'inline' : ''}}" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" style="{{inline ? '' : 'top:' + bgTop + 'px;'}}" bindtap="toggle">
+  <image class="bg-btn-icon" src="{{palette}}" mode="aspectFit"></image>
+</view>
+<view wx:if="{{open}}" class="bg-mask" bindtap="toggle"></view>
+<view wx:if="{{open}}" class="bg-sheet {{pad ? 'tablet' : ''}}" style="top:{{sheetTop}}px;max-height:{{sheetMaxH}}px;">
+  <view class="bg-head">
+    <text class="bg-title">切换背景</text>
+    <view class="bg-close k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="toggle" aria-role="button" aria-label="关闭背景切换">
+      <image class="bg-close-icon" src="{{closeIcon}}" mode="aspectFit"></image>
+    </view>
+  </view>
+  <scroll-view class="bg-scroll" scroll-y type="list">
+    <view class="bg-grid">
+      <view
+        wx:for="{{list}}"
+        wx:key="id"
+        class="bg-item k-tap {{currentId === item.id ? 'bg-item-active' : ''}}"
+        hover-class="k-press"
+        hover-start-time="0"
+        hover-stay-time="120"
+        data-id="{{item.id}}"
+        bindtap="pick"
+        aria-role="button"
+        aria-label="切换到背景 {{item.name}}"
+      >
+        <image class="bg-thumb" src="{{item.url}}" mode="aspectFill"></image>
+        <image wx:if="{{currentId === item.id}}" class="bg-check" src="{{checkIcon}}" mode="aspectFit"></image>
+        <text class="bg-name">{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+  <text class="bg-hint">背景随主题包提供，切换后立即生效</text>
+</view>

@@ -1,0 +1,258 @@
+@import "./styles/kit.wxss";
+page {
+  --k-bg: #f3eff7;
+  --k-bg-deep: #b9aecb;
+  --k-surface: #fffdfb;
+  --k-veil: rgba(255, 253, 251, 0.82);
+  --k-ink: #3a3140;
+  --k-ink-soft: #6e6478;
+  --k-accent: #f2a7c3;
+  --k-accent-deep: #b8447c;
+  --k-lace: #241f26;
+  --k-lav: #8f7fa8;
+  --k-success: #7fbf8e;
+  --k-warn: #e8b04b;
+  --k-danger: #d9534f;
+  --k-info: #7a9cc6;
+  --k-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --k-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --k-dur-tap: 90ms;
+  --k-dur-release: 260ms;
+  --k-dur-settle: 320ms;
+  --k-ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --k-ease-bounce: cubic-bezier(0.18, 1.62, 0.32, 1);
+  --k-ease-settle: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --k-ease-rope: cubic-bezier(0.2, 1.4, 0.4, 1);
+  --k-ease-rise: cubic-bezier(0.2, 0.9, 0.3, 1);
+  --k-dur-drop: 550ms;
+  --k-dur-fade: 180ms;
+  --k-dur-pan: 420ms;
+  /* ===== 字号阶梯（正文下限 24rpx，22rpx 仅限纯数字/英文徽标） ===== */
+  --k-fs-xs: 22rpx;
+  --k-fs-sm: 24rpx;
+  --k-fs-md: 26rpx;
+  --k-fs-lg: 28rpx;
+  --k-fs-xl: 32rpx;
+  --k-fs-2xl: 40rpx;
+  /* ===== 圆角 / 描边（border-width 逐字保留，defaultContentBox 计入外尺寸） ===== */
+  --k-r-sm: 8rpx;
+  --k-r-md: 14rpx;
+  --k-r-lg: 20rpx;
+  --k-r-pill: 999rpx;
+  --k-bd-thin: 2rpx;
+  --k-bd-thick: 3rpx;
+  /* ===== 语义色：承载白字的底色（-deep 只用于彩色文字） ===== */
+  --k-accent-ink: #a83a6c;
+  --k-danger-ink: #c93f3b;
+  --k-lav-ink: #7a6a94;
+  --k-warn-ink: #5a4310;
+  --k-lav-muted: #9a8aa8;
+  --k-mode-idle: #efe7f5;
+  --k-mode-active: #6e2f52;
+  /* ===== 材质：Skyline 的 box-shadow 不支持多层叠加，顶光一律走渐变 ===== */
+  --k-glass-1: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 253, 251, 0.82) 100%);
+  --k-glass-2: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 253, 251, 0.74) 100%);
+  --k-glass-3: linear-gradient(180deg, rgba(58, 49, 64, 0.72) 0%, rgba(28, 22, 32, 0.86) 100%);
+  --k-edge: rgba(143, 127, 168, 0.3);
+  --k-edge-soft: rgba(143, 127, 168, 0.22);
+  --k-card-bg: linear-gradient(180deg, rgba(255, 253, 251, 0.97) 0%, rgba(250, 245, 252, 0.93) 100%);
+  --k-cover-bg: linear-gradient(145deg, #57465f 0%, #a18caf 38%, #e2cfd9 72%, #f0dce5 100%);
+  --k-btn-primary-bg: linear-gradient(180deg, #bd4b85 0%, #a83a6c 100%);
+  --k-warn-bg: linear-gradient(180deg, #fff4dc 0%, #fbe3b4 100%);
+  --k-field-bg: #fffdfb;
+  --k-accent-soft: #fbe6ef;
+  --k-lav-soft: #f1ebf7;
+  --k-danger-soft: #fdecea;
+  --k-gold-soft: #fff1d6;
+  --k-sh-1: 0 4rpx 12rpx rgba(58, 49, 64, 0.1);
+  --k-sh-2: 0 10rpx 26rpx rgba(58, 49, 64, 0.14);
+  --k-sh-3: 0 20rpx 50rpx rgba(58, 49, 64, 0.22);
+  /* ===== 层级 ===== */
+  --k-z-base: 1;
+  --k-z-sticky: 5;
+  --k-z-float: 80;
+  --k-z-bar: 90;
+  --k-z-overlay: 110;
+  --k-z-drawer: 130;
+  --k-z-modal: 200;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--k-ink);
+  background-color: transparent;
+}
+view,
+text,
+input,
+textarea,
+scroll-view,
+swiper {
+  box-sizing: border-box;
+}
+.sync-banner-host {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+}
+::-webkit-scrollbar {
+  width: 6rpx;
+  height: 6rpx;
+}
+::-webkit-scrollbar-track {
+  background: rgba(185, 174, 203, 0.25);
+  border-radius: 999rpx;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--k-lav);
+  border-radius: 999rpx;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--k-accent-deep);
+}
+.btn-primary,
+.btn-ghost {
+  transition-property: transform, opacity;
+  transition-duration: var(--k-dur-release);
+  transition-timing-function: var(--k-ease-bounce);
+}
+/* Skyline 的 media query 只支持 DarkMode，减弱动效只能靠页面根类；
+   CSS 变量可跨组件隔离继承，覆盖 --k-dur-* 即可同时关掉页面与组件内过渡。 */
+.reduce-motion {
+  --k-dur-tap: 0ms;
+  --k-dur-release: 0ms;
+  --k-dur-settle: 0ms;
+  --k-dur-drop: 0ms;
+  --k-dur-fade: 0ms;
+}
+.reduce-motion .k-settle,
+.reduce-motion .k-rise,
+.reduce-motion .empty-card,
+.reduce-motion .picker-sheet,
+.reduce-motion .fp-sheet,
+.reduce-motion .note-sheet,
+.reduce-motion .g-bulkbar,
+.reduce-motion .g-item-enter {
+  animation: none !important;
+}
+.reduce-motion .clip-motion,
+.reduce-motion .polaroid,
+.reduce-motion .fab,
+.reduce-motion .follow-leaf,
+.reduce-motion .tablet-float,
+.reduce-motion .tablet-float-slow,
+.reduce-motion .tablet-rise,
+.reduce-motion .g-item,
+.reduce-motion .us-card,
+.reduce-motion .bind-card,
+.reduce-motion .spread,
+.reduce-motion .book-shadow {
+  animation: none !important;
+}
+@keyframes tablet-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes tablet-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes tablet-float {
+  from {
+    transform: translateY(0) rotate(-1.5deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(1.5deg);
+  }
+}
+@keyframes tablet-float-slow {
+  0% {
+    transform: translateY(0) rotate(1deg);
+  }
+  100% {
+    transform: translateY(-5px) rotate(-1deg);
+  }
+}
+.tablet-float {
+  animation: tablet-float 9s ease-in-out infinite alternate;
+}
+.tablet-float-slow {
+  animation: tablet-float-slow 12s ease-in-out infinite alternate;
+}
+/* 页面级入场弹性：仅挂在 wx:if 区块，不挂列表项 */
+@keyframes k-settle {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.012);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes k-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(32rpx);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* 纯透明度淡入：给不该位移的层（遮罩、居中浮层）用 */
+@keyframes k-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* 夹子落绳入场（页面 wxss 只许引用，不许再定义 keyframes） */
+@keyframes k-drop3d {
+  from {
+    transform: translate3d(0, -160rpx, 40px) rotateX(-12deg);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0) rotateX(0);
+    opacity: 1;
+  }
+}
+/* 翻页落位回弹（过冲 0.4%，上限 1.04） */
+@keyframes k-page-land {
+  0% {
+    transform: scale(0.995);
+  }
+  60% {
+    transform: scale(1.004);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* 相册宫格入场：只叠 opacity + transform，节点数由页面限制在首屏 12 个 */
+@keyframes k-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(24rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

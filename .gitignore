@@ -1,0 +1,15 @@
+node_modules/
+miniprogram_npm/
+project.private.config.json
+.DS_Store
+Thumbs.db
+*.log
+tools/shots/*.png
+tools/shots/*.json
+tools/shots/.devtools-port
+tools/shots/fixtures/
+相册存储文件夹/
+server/.env
+.archify/
+.contest-evidence/
+.workbuddy/

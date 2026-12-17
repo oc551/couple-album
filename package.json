@@ -1,0 +1,31 @@
+{
+  "name": "couple-album",
+  "version": "0.1.0",
+  "private": true,
+  "description": "情侣相册微信小程序：晾绳 / 图书 / 手机相册三模式",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oc551/couple-album.git"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 --test-force-exit",
+    "smoke": "node tools/ui-smoke.js",
+    "sfx": "node tools/gen-sfx.js",
+    "demo": "node tools/build-demo.js",
+    "opt-bg": "node tools/optimize-backgrounds.js",
+    "packsize": "node tools/pack-size.js",
+    "probe": "node tools/privacy-probe.js",
+    "perf500": "node tools/perf-500.js",
+    "ops-drill": "node tools/ops-drill.js",
+    "devtools": "node dev/devtools-resident.js",
+    "smoke:resident": "node tools/ui-smoke.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "miniprogram-automator": "^0.13.0",
+    "sharp": "^0.35.5"
+  }
+}

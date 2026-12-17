@@ -1,0 +1,17 @@
+<view class="mode-switcher {{pad ? 'tablet' : ''}}" style="bottom:{{bottom}}px;--ms-height:{{modeHeight}}px;">
+  <view
+    wx:for="{{items}}"
+    wx:key="mode"
+    class="ms-btn k-tap {{current === item.mode ? 'ms-active' : ''}}"
+    hover-class="k-press-sm"
+    hover-start-time="0"
+    hover-stay-time="120"
+    data-mode="{{item.mode}}"
+    bindtap="go"
+    aria-role="button"
+    aria-label="切换到{{item.label}}模式"
+  >
+    <image class="ms-icon" src="{{current === item.mode ? item.iconActive : item.icon}}" mode="aspectFit"></image>
+    <text class="ms-label">{{item.label}}</text>
+  </view>
+</view>

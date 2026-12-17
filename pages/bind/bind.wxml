@@ -1,0 +1,91 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}}" style="{{layoutStyle}}">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+  <view class="bind-card">
+    <image class="bind-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+    <text class="bind-title">两个人的相册</text>
+    <text class="bind-sub">{{localMode ? '当前是本地模式，照片只存在这台设备' : '把邀请码发给 TA，配对后一起写这本相册'}}</text>
+
+    <block wx:if="{{localMode}}">
+      <text class="bind-hint">{{welcome ? '连接你们的电脑端，就能两个人一起写这本相册；也可以先一个人体验。' : '配置服务器地址后，就能两个人实时同步啦。'}}</text>
+      <input class="bind-input" value="{{serverInput}}" bindinput="onServerInput" placeholder="电脑端地址，如 http://192.168.1.2:3000" aria-label="电脑端地址" />
+      <view class="bind-btn k-tap {{loading ? 'bind-btn-disabled' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="startSync" aria-role="button" aria-label="开启两人同步">
+        <text class="bind-btn-text">{{loading ? '连接中…' : '开启两人同步'}}</text>
+      </view>
+      <block wx:if="{{sharedCode}}">
+        <text class="bind-hint">收到邀请码 {{sharedCode}}，配置电脑端地址后就能加入 TA 的相册。</text>
+        <input class="bind-input" value="{{codeInput}}" bindinput="onCode" placeholder="6 位邀请码" maxlength="8" aria-label="邀请码" />
+        <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="toConfig" aria-role="button" aria-label="去配置服务器">
+          <text class="bind-btn-text">去配置服务器</text>
+        </view>
+      </block>
+      <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="localFirst" aria-role="button" aria-label="先本地体验">
+        <text class="bind-btn-text">先本地体验</text>
+      </view>
+    </block>
+
+    <block wx:else>
+      <block wx:if="{{loggedOut || !hasToken}}">
+        <text class="bind-hint">{{authHint || (loggedOut ? '已退出所有设备。重新登录后才能继续同步。' : '还没连上服务器，重新登录后即可获取邀请码或加入对方的相册。')}}</text>
+        <block wx:if="{{bindError}}">
+          <text class="bind-error">{{bindError}}</text>
+          <text class="bind-error-action">{{bindErrorAction}}</text>
+        </block>
+        <view class="bind-btn k-tap {{loading ? 'bind-btn-disabled' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="relogin" aria-role="button" aria-label="重新登录">
+          <text class="bind-btn-text">{{loading ? '登录中…' : '重新登录'}}</text>
+        </view>
+      </block>
+      <block wx:else>
+        <block wx:if="{{inviteError}}">
+          <text class="bind-error">{{inviteError}}</text>
+          <text class="bind-error-action">{{inviteErrorAction}}</text>
+          <view class="bind-btn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="retryInvite" aria-role="button" aria-label="重试获取邀请码">
+            <text class="bind-btn-text">重试获取邀请码</text>
+          </view>
+        </block>
+        <view wx:if="{{inviteCode}}" class="bind-invite">
+          <text class="bind-invite-label">我的邀请码</text>
+          <text class="bind-invite-code">{{inviteCode}}</text>
+          <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="copyCode" aria-role="button" aria-label="复制邀请码">
+            <text class="bind-btn-text">复制邀请码</text>
+          </view>
+          <image wx:if="{{qrcodeSrc}}" class="bind-qrcode" src="{{qrcodeSrc}}" mode="aspectFit"></image>
+          <view wx:if="{{qrcodeSrc}}" class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="saveQrcode" aria-role="button" aria-label="保存二维码到相册">
+            <text class="bind-btn-text">保存二维码到相册</text>
+          </view>
+          <block wx:if="{{qrError}}">
+            <text class="bind-error">{{qrError}}</text>
+            <text class="bind-error-action">{{qrErrorAction}}</text>
+            <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="retryQrcode" aria-role="button" aria-label="重新获取二维码">
+              <text class="bind-btn-text">重新获取二维码</text>
+            </view>
+          </block>
+          <button class="bind-btn bind-btn-ghost bind-share-btn k-tap" open-type="share" hover-class="k-press" hover-start-time="0" hover-stay-time="120" aria-label="转发给 TA">
+            <text class="bind-btn-text">转发给 TA</text>
+          </button>
+          <text wx:if="{{waiting && !waitError}}" class="bind-wait">等待对方加入…（把邀请码或二维码发给 TA）</text>
+          <block wx:if="{{waitError}}">
+            <text class="bind-error">{{waitError}}</text>
+            <text class="bind-error-action">{{waitErrorAction}}</text>
+            <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="retryPairCheck" aria-role="button" aria-label="重新查询配对状态">
+              <text class="bind-btn-text">重新查询配对状态</text>
+            </view>
+          </block>
+        </view>
+        <view class="bind-divider"></view>
+        <text class="bind-invite-label">或输入 TA 的邀请码</text>
+        <input class="bind-input" value="{{codeInput}}" bindinput="onCode" placeholder="6 位邀请码" maxlength="8" aria-label="邀请码" />
+        <block wx:if="{{joinError}}">
+          <text class="bind-error">{{joinError}}</text>
+          <text class="bind-error-action">{{joinErrorAction}}</text>
+        </block>
+        <view class="bind-btn k-tap {{loading ? 'bind-btn-disabled' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="join" aria-role="button" aria-label="加入 TA 的相册">
+          <text class="bind-btn-text">{{loading ? '处理中…' : '加入 TA 的相册'}}</text>
+        </view>
+      </block>
+      <view class="bind-btn bind-btn-ghost k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="toRope" aria-role="button" aria-label="先去写回忆">
+        <text class="bind-btn-text">先去写回忆</text>
+      </view>
+    </block>
+  </view>
+</view>

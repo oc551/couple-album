@@ -1,0 +1,34 @@
+{
+  "pages": [
+    "pages/rope/rope",
+    "pages/book/book",
+    "pages/gallery/gallery",
+    "pages/bind/bind",
+    "pages/footprint/footprint",
+    "pages/us/us"
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationStyle": "custom",
+    "backgroundColor": "#F3EFF7",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "resizable": true,
+  "renderer": "skyline",
+  "rendererOptions": {
+    "skyline": {
+      "defaultDisplayBlock": true,
+      "defaultContentBox": true,
+      "tagNameStyleIsolation": "legacy",
+      "keyframeStyleIsolation": "legacy",
+      "disableABTest": true,
+      "sdkVersionBegin": "3.0.0",
+      "sdkVersionEnd": "15.255.255"
+    }
+  },
+  "componentFramework": "glass-easel",
+  "glassEaselWebview": true,
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

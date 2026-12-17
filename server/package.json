@@ -1,0 +1,21 @@
+{
+  "name": "couple-album-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "情侣相册 PC 自建服务端：Fastify + MySQL 8.4 + sharp",
+  "license": "MIT",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/index.js"
+  },
+  "engines": {
+    "node": ">=22.9"
+  },
+  "dependencies": {
+    "@fastify/multipart": "^10.1.8",
+    "@fastify/rate-limit": "^11.2.2",
+    "fastify": "^5.0.0",
+    "mysql2": "^3.24.6",
+    "qrcode": "^1.5.4",
+    "sharp": "^0.35.5"
+  }
+}

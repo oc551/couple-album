@@ -1,0 +1,181 @@
+<view class="page {{reduceMotion ? 'reduce-motion' : ''}} {{pad ? 'tablet' : ''}}" style="{{layoutStyle}}">
+  <bg-layer src="{{bgUrl}}"></bg-layer>
+  <view class="g-head">
+    <view class="g-segments">
+      <view class="g-seg k-tap {{segment === 'all' ? 'g-seg-active' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-seg="all" bindtap="setSegment" aria-role="button" aria-label="查看所有照片">
+        <text class="g-seg-text">所有</text>
+      </view>
+      <view class="g-seg k-tap {{segment === 'fav' ? 'g-seg-active' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-seg="fav" bindtap="setSegment" aria-role="button" aria-label="查看收藏">
+        <text class="g-seg-text">收藏</text>
+      </view>
+      <view class="g-seg k-tap {{segment === 'trash' ? 'g-seg-active' : ''}}" hover-class="k-press" hover-start-time="0" hover-stay-time="120" data-seg="trash" bindtap="setSegment" aria-role="button" aria-label="查看回收站">
+        <text class="g-seg-text">回收站</text>
+      </view>
+    </view>
+    <view class="g-headbtns">
+      <bg-switcher id="bgSwitcher" inline></bg-switcher>
+      <view class="g-iconbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="toggleSelectMode" aria-role="button" aria-label="{{selectMode ? '退出多选' : '进入多选'}}">
+        <text class="g-iconbtn-text {{selectMode ? 'g-on' : ''}}">{{selectMode ? '取消' : '选择'}}</text>
+      </view>
+      <view class="g-iconbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="more" aria-role="button" aria-label="更多相册操作">
+        <text class="g-iconbtn-text">⋯</text>
+      </view>
+    </view>
+  </view>
+
+  <sync-banner class="sync-banner-host" id="syncBanner" state="{{syncState}}" pending="{{pending}}"></sync-banner>
+
+  <view class="g-tools">
+    <view class="g-search">
+      <image class="g-search-icon" src="{{icons.search}}" mode="aspectFit"></image>
+      <input class="g-search-input" value="{{search}}" bindinput="onSearch" placeholder="搜索文字 / 地点 / 标签" aria-label="搜索照片" />
+    </view>
+    <view class="g-cols">
+      <view class="g-colbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="colsMinus" aria-role="button" aria-label="减少每行列数">
+        <text class="g-colbtn-text">−</text>
+      </view>
+      <text class="g-colnum">{{displayCols}} 列</text>
+      <view class="g-colbtn k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="colsPlus" aria-role="button" aria-label="增加每行列数">
+        <text class="g-colbtn-text">＋</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{selectMode}}" class="g-bulkbar">
+    <text class="g-bulkcount">已选 {{selected.length}}</text>
+    <view wx:if="{{segment !== 'trash'}}" class="g-bulkbtn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="bulkClip" aria-role="button" aria-label="把已选照片夹到绳子上">
+      <image class="g-bulkicon" src="{{icons.clip}}" mode="aspectFit"></image>
+      <text class="g-bulktext">夹到绳上</text>
+    </view>
+    <view wx:if="{{segment !== 'trash'}}" class="g-bulkbtn g-bulk-danger k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="bulkDelete" aria-role="button" aria-label="删除已选照片">
+      <image class="g-bulkicon" src="{{icons.trash}}" mode="aspectFit"></image>
+      <text class="g-bulktext">删除</text>
+    </view>
+    <view wx:if="{{segment === 'trash'}}" class="g-bulkbtn k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="bulkRestore" aria-role="button" aria-label="恢复已选照片">
+      <image class="g-bulkicon" src="{{icons.restore}}" mode="aspectFit"></image>
+      <text class="g-bulktext">恢复</text>
+    </view>
+    <view wx:if="{{segment === 'trash'}}" class="g-bulkbtn g-bulk-danger k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="bulkPurge" aria-role="button" aria-label="彻底删除已选照片">
+      <image class="g-bulkicon" src="{{icons.trash}}" mode="aspectFit"></image>
+      <text class="g-bulktext">彻底删除</text>
+    </view>
+  </view>
+
+  <scroll-view class="g-scroll" scroll-y type="custom" scroll-top="{{scrollTop}}" lower-threshold="240" bindscrollstart="onScrollStart" bindscrollend="onScrollEnd" bindscrolltolower="loadMore">
+    <view wx:if="{{!total}}" class="g-empty">
+      <text class="g-empty-title">{{emptyTitle}}</text>
+      <text class="g-empty-copy">{{emptyCopy}}</text>
+      <view wx:if="{{canUploadEmpty}}" class="g-empty-cta k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="uploadPhotos" aria-role="button" aria-label="上传照片">
+        <text class="g-empty-cta-text">上传第一张照片</text>
+      </view>
+    </view>
+    <sticky-section wx:for="{{groups}}" wx:for-index="gi" wx:key="key" class="g-group">
+      <sticky-header class="g-month">
+        <view class="g-month-label">
+          <image wx:if="{{pad}}" class="g-month-bow" src="{{icons.bow}}" mode="aspectFit"></image>
+          <text class="g-month-text">{{item.label}}</text>
+        </view>
+        <text class="g-month-count">{{item.total}} 张</text>
+      </sticky-header>
+      <grid-view class="g-gridview" type="aligned"
+                 cross-axis-count="{{displayCols}}"
+                 main-axis-gap="{{gridGapPx}}"
+                 cross-axis-gap="{{gridGapPx}}"
+                 padding="{{gridPadding}}">
+        <view
+          wx:for="{{item.items}}"
+          wx:for-item="ph"
+          wx:for-index="phIndex"
+          wx:key="id"
+          id="g-{{ph.id}}"
+          class="g-item k-tap {{ph.selected ? 'g-item-sel' : ''}} {{enter && gi === 0 && phIndex < 12 ? 'g-item-enter g-enter-d' + (phIndex % 3) : ''}}"
+          hover-class="k-press"
+          hover-start-time="0"
+          hover-stay-time="120"
+          aria-role="button"
+          aria-label="{{selectMode ? '选择照片' : '打开照片'}} {{phIndex + 1}}"
+          style="height:{{gridItemPx}}px;"
+          data-id="{{ph.id}}"
+          bindtap="tapItem"
+        >
+          <image wx:if="{{ph.thumb}}" class="g-thumb" src="{{ph.thumb}}" mode="aspectFill" lazy-load="{{true}}" data-id="{{ph.id}}" binderror="onImgError"></image>
+          <view wx:elif="{{ph.remoteThumb}}" class="g-missing g-missing-loading k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" data-id="{{ph.id}}" catchtap="onThumbRetry" aria-role="button" aria-label="缩略图加载中，点此重试">
+            <text class="g-missing-text">缩略图加载中 · 点此重试</text>
+          </view>
+          <view wx:else class="g-missing">
+            <text class="g-missing-text">存于电脑，开机后可看</text>
+          </view>
+          <view wx:if="{{ph.media === 'video'}}" class="g-playbadge">
+            <image class="g-playicon" src="{{icons.play}}" mode="aspectFit"></image>
+          </view>
+          <view wx:elif="{{ph.media === 'gif'}}" class="g-gifbadge">
+            <text class="g-giftext">GIF</text>
+          </view>
+          <image wx:if="{{ph.favorite && !ph.isDeleted}}" class="g-fav" src="{{icons.heart}}" mode="aspectFit"></image>
+          <view wx:if="{{selectMode}}" class="g-check {{ph.selected ? 'g-check-on' : ''}}">
+            <image wx:if="{{ph.selected}}" class="g-check-icon" src="{{icons.check}}" mode="aspectFit"></image>
+          </view>
+        </view>
+      </grid-view>
+    </sticky-section>
+    <view wx:if="{{hasMore}}" class="g-more k-tap" hover-class="k-press" hover-start-time="0" hover-stay-time="120" bindtap="loadMore" aria-role="button" aria-label="加载更多照片">
+      <text class="g-more-text">加载更多 · 已显示 {{visibleCount}} / {{total}}</text>
+    </view>
+    <view class="g-bottompad"></view>
+  </scroll-view>
+
+  <view wx:if="{{moreOpen}}" class="g-panel-mask" bindtap="closeMore" aria-hidden="true"></view>
+  <view wx:if="{{moreOpen}}" class="g-panel" aria-role="dialog" aria-label="更多操作">
+    <view class="g-panel-head">
+      <text class="g-panel-title">更多</text>
+      <view class="g-panel-close k-tap" hover-class="k-press-sm" hover-start-time="0" hover-stay-time="120" bindtap="closeMore" aria-role="button" aria-label="关闭更多操作">
+        <text class="g-panel-close-text">完成</text>
+      </view>
+    </view>
+    <view class="g-panel-group">
+      <text class="g-panel-label">添加</text>
+      <view class="g-panel-item k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="menuUpload" aria-role="button" aria-label="上传照片">
+        <text class="g-panel-item-text">上传照片</text>
+      </view>
+      <view class="g-panel-item k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="seedSample" aria-role="button" aria-label="载入示例回忆，仅保存在本机">
+        <view class="g-panel-item-copy">
+          <text class="g-panel-item-text">载入示例回忆</text>
+          <text class="g-panel-item-hint">仅保存在本机，不会同步给对方</text>
+        </view>
+      </view>
+    </view>
+    <view class="g-panel-group">
+      <text class="g-panel-label">整理</text>
+      <view class="g-panel-item k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="cacheManage" aria-role="button" aria-label="缓存管理">
+        <text class="g-panel-item-text">缓存管理</text>
+      </view>
+    </view>
+    <view class="g-panel-group">
+      <text class="g-panel-label">危险操作</text>
+      <view class="g-panel-item g-panel-danger k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="clearTrash" aria-role="button" aria-label="清空回收站">
+        <text class="g-panel-item-text g-panel-danger-text">清空回收站</text>
+      </view>
+    </view>
+    <view class="g-panel-group">
+      <text class="g-panel-label">关于</text>
+      <view class="g-panel-item k-tap" hover-class="k-press-fade" hover-start-time="0" hover-stay-time="120" bindtap="goUs" aria-role="button" aria-label="我们">
+        <text class="g-panel-item-text">我们</text>
+      </view>
+    </view>
+  </view>
+
+  <lightbox
+    id="lightbox"
+    wx:if="{{lightboxOpen}}"
+    ids="{{lightboxIds}}"
+    start="{{lightboxStart}}"
+    source-rect="{{lightboxRect}}"
+    source-id="{{lightboxSourceId}}"
+    bind:close="closeLightbox"
+    bind:deleted="onLightboxDeleted"
+  ></lightbox>
+
+  <undo-toast id="undoToast" bind:undo="onUndoDelete"></undo-toast>
+  <upload-sheet id="uploadSheet" open="{{sheetOpen}}" album-id="{{sheetAlbum}}" bind:confirm="onSheetConfirm" bind:close="onSheetClose"></upload-sheet>
+  <mode-switcher id="modeSwitcher" current="gallery"></mode-switcher>
+</view>
